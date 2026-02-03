@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spaghetti Mood</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#000000">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <!-- === VIEW: ONBOARDING === -->
+        <section id="view-onboarding" class="view">
+            <div class="onboarding-content">
+                <div class="logo-large">🍝</div>
+                <h1>Spaghetti Mood</h1>
+                <p>Log your mood daily to spot patterns and stay balanced.</p>
+
+                <div class="input-group">
+                    <label for="user-name">What should we call you?</label>
+                    <input type="text" id="user-name" placeholder="Enter your name" />
+                </div>
+
+                <button id="btn-get-started" class="primary-btn">Get Started</button>
+            </div>
+        </section>
+
+        <!-- === VIEW: DASHBOARD === -->
+        <section id="view-dashboard" class="view hidden">
+            <header>
+                <div class="greeting">Hi, <span id="display-name">Guest</span>! 👋</div>
+                <div class="date-display" id="dashboard-date">Today</div>
+            </header>
+
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <span class="stat-label">Current Streak</span>
+                    <span class="stat-value" id="stat-streak">0</span>
+                    <span class="stat-sub">days</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Weekly Avg</span>
+                    <span class="stat-value" id="stat-avg">-</span>
+                    <span class="stat-sub">/ 10</span>
+                </div>
+            </div>
+
+            <!-- MOOD BOUNCE CARD -->
+            <div class="game-card locked" id="card-mood-bounce">
+                <div class="game-card-content">
+                    <div class="game-icon">🎮</div>
+                    <div class="game-info">
+                        <h3>Mood Bounce</h3>
+                        <p id="game-status-text">Log mood to unlock daily run!</p>
+                        <div class="game-score-display hidden" id="game-high-score">Best: 0</div>
+                    </div>
+                </div>
+                <button id="btn-play-game" class="game-btn" disabled>Locked 🔒</button>
+            </div>
+
+            <div class="action-card">
+                <h3>How are you feeling?</h3>
+                <button id="btn-nav-log" class="primary-btn">Log Today's Mood</button>
+            </div>
+
+            <div class="quote-card" id="daily-nudge">
+                "You've tracked 5 days in a row – staying on track!"
+            </div>
+
+            <div class="mini-chart">
+                <canvas id="mini-chart-canvas"></canvas>
+            </div>
+        </section>
+
+        <!-- === VIEW: GAME === -->
+        <section id="view-game" class="view hidden full-screen">
+            <canvas id="game-canvas"></canvas>
+            <div class="game-ui">
+                <div class="score-hud">Score: <span id="game-score">0</span></div>
+                <button id="btn-game-exit" class="icon-btn">✕</button>
+            </div>
+
+            <!-- Game Over Modal -->
+            <div id="game-over-modal" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-emoji">😵</div>
+                    <h2 id="death-message">Oof...</h2>
+                    <p id="death-sub">Negative vibes got you.</p>
+                    <div class="modal-stats">
+                        <div>Score: <span id="final-score">0</span></div>
+                        <div>+<span id="earned-points">0</span> Mood Points</div>
+                    </div>
+                    <button id="btn-game-restart" class="primary-btn">Play Again</button>
+                    <button id="btn-game-home" class="secondary-btn">Back to Home</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- === VIEW: LOGGER === -->
+        <section id="view-logger" class="view hidden">
+            <header>
+                <button class="nav-back-btn" data-target="dashboard">← Back</button>
+                <h2>Log Mood</h2>
+                <div style="width:24px"></div> <!-- spacer -->
+            </header>
+
+            <section class="controls-section">
+                <!-- Mood Slider -->
+                <div class="mood-slider-container">
+                    <div class="emoji-feedback" id="emoji-display">😐</div>
+                    <input type="range" id="mood-range" min="1" max="10" value="5" step="0.1">
+                    <div class="range-labels">
+                        <span>Low</span>
+                        <span>High</span>
+                    </div>
+                </div>
+
+                <!-- Tags -->
+                <div class="tags-section">
+                    <label>What's impacting you?</label>
+                    <div class="tags-container" id="tags-options">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="notes-section">
+                    <label for="mood-note">Quick Note (Optional)</label>
+                    <textarea id="mood-note" maxlength="200" placeholder="Why do you feel this way?"></textarea>
+                </div>
+
+                <button id="btn-log-submit" class="primary-btn">Save Entry</button>
+            </section>
+        </section>
+
+        <!-- === VIEW: HISTORY === -->
+        <section id="view-history" class="view hidden">
+            <header>
+                <h2>History</h2>
+            </header>
+
+            <div class="calendar-wrapper">
+                <div class="calendar-header">
+                    <button id="cal-prev">←</button>
+                    <span id="cal-month-year">Month Year</span>
+                    <button id="cal-next">→</button>
+                </div>
+                <!-- Days of week header -->
+                <div class="calendar-days-header">
+                    <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+                </div>
+                <div class="calendar-grid" id="calendar-grid">
+                    <!-- Grid items -->
+                </div>
+            </div>
+
+            <div class="history-list-container">
+                <h3>Recent Entries</h3>
+                <ul id="history-list" class="history-list">
+                    <!-- Populated by JS -->
+                </ul>
+            </div>
+        </section>
+
+        <!-- === VIEW: INSIGHTS === -->
+        <section id="view-insights" class="view hidden">
+            <header>
+                <h2>Insights</h2>
+            </header>
+
+            <div class="insight-card">
+                <h3>Mood by Day</h3>
+                <div class="chart-container" id="chart-week">
+                    <!-- Simple bar chart via CSS/JS -->
+                </div>
+            </div>
+
+            <div class="insight-card">
+                <h3>Top Triggers</h3>
+                <div id="stats-triggers">
+                    <!-- List of top tags -->
+                </div>
+            </div>
+        </section>
+
+        <!-- === VIEW: SETTINGS === -->
+        <section id="view-settings" class="view hidden">
+            <header>
+                <h2>Settings</h2>
+            </header>
+
+            <div class="settings-group">
+                <h3>Profile</h3>
+                <div class="setting-item">
+                    <label>Name</label>
+                    <input type="text" id="setting-name" />
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <h3>Preferences</h3>
+                <div class="setting-item-toggle">
+                    <span>Dark Mode</span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-theme" checked disabled title="Always on for now">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="setting-item-toggle">
+                    <span>Daily Reminder</span>
+                    <input type="time" id="setting-reminder-time" value="20:00">
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <h3>Data</h3>
+                <button id="btn-export" class="secondary-btn">Export Data (JSON)</button>
+                <button id="btn-clear-data" class="danger-btn">Clear All Data</button>
+            </div>
+        </section>
+
+        <!-- NAVIGATION BAR (Fixed Bottom) -->
+        <nav class="bottom-nav" id="main-nav">
+            <button class="nav-item active" data-target="dashboard">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </button>
+            <button class="nav-item" data-target="history">
+                <span class="nav-icon">📅</span>
+                <span class="nav-label">History</span>
+            </button>
+            <button class="nav-item" data-target="logger">
+                <span class="nav-icon-main">➕</span>
+            </button>
+            <button class="nav-item" data-target="insights">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Insights</span>
+            </button>
+            <button class="nav-item" data-target="settings">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Settings</span>
+            </button>
+        </nav>
+    </div>
+    <script src="app.js"></script>
+    <script src="game.js"></script>
+</body>
+
+</html>
